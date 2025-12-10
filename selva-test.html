@@ -3,161 +3,217 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SELVA Traceability - Test Suite</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.2.0/ethers.umd.js" type="application/javascript"></script>
+    <title>SELVA Traceability - Test Suite v2.0</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
     <script src="selva-test.js" defer></script>
     <style>
+        :root {
+            --primary: #1a5f2a;
+            --primary-dark: #0d3d17;
+            --secondary: #2d8b4e;
+            --accent: #4caf50;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+        }
+        
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Segoe UI', system-ui, sans-serif;
         }
         
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, var(--dark) 0%, #16213e 100%);
             min-height: 100vh;
             padding: 20px;
         }
         
         .container {
-            max-width: 1200px;
+            max-width: 1400px;
             margin: 0 auto;
-            background: white;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px 20px 0 0;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        .logo {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+        
+        .version {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
             border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+        
+        .main-content {
+            background: white;
+            border-radius: 0 0 20px 20px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.3);
             overflow: hidden;
         }
         
-        header {
-            background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
-            color: white;
-            padding: 30px;
-            text-align: center;
-        }
-        
-        h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-        }
-        
-        .subtitle {
-            font-size: 1.1rem;
-            opacity: 0.9;
-        }
-        
         .status-bar {
-            background: #f8f9fa;
+            background: var(--light);
             padding: 15px 30px;
             border-bottom: 2px solid #e9ecef;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
         }
         
-        .wallet-status {
+        .status-item {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
         }
         
         .status-dot {
             width: 12px;
             height: 12px;
             border-radius: 50%;
-            background: #dc3545;
+            background: var(--danger);
+            animation: pulse 2s infinite;
         }
         
         .status-dot.connected {
-            background: #28a745;
+            background: var(--accent);
+            animation: none;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
         }
         
         main {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
             gap: 20px;
-            padding: 30px;
+            padding: 25px;
         }
         
         .card {
             background: white;
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
             border: 1px solid #e9ecef;
             transition: transform 0.3s, box-shadow 0.3s;
         }
         
         .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.12);
         }
         
         .card h3 {
-            color: #1a2980;
+            color: var(--primary-dark);
             margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #26d0ce;
+            padding-bottom: 12px;
+            border-bottom: 3px solid var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
         }
         
-        .card.connection {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-        }
-        
-        .card.operations {
-            background: linear-gradient(135deg, #f0f8ff 0%, #e6f7ff 100%);
-        }
-        
-        .card.fraud {
-            background: linear-gradient(135deg, #fff0f0 0%, #ffe6e6 100%);
-        }
-        
-        .card.tools {
-            background: linear-gradient(135deg, #f0fff0 0%, #e6ffe6 100%);
-        }
+        .card.connection { background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); }
+        .card.operations { background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); }
+        .card.fraud { background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%); }
+        .card.tools { background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); }
         
         .card.console {
             grid-column: 1 / -1;
-            background: #000;
-            color: #0f0;
-            font-family: 'Consolas', 'Monaco', monospace;
+            background: #0a0a0a;
+            color: #00ff00;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
             padding: 20px;
-            height: 400px;
+            min-height: 450px;
+            max-height: 500px;
             overflow-y: auto;
         }
         
-        .btn {
-            background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 1rem;
-            font-weight: 600;
-            transition: all 0.3s;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin: 5px 0;
+        .card.console h3 {
+            color: #00ff00;
+            border-color: #00ff00;
         }
         
-        .btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 5px 15px rgba(26, 41, 128, 0.3);
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px 0;
+            width: 100%;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(26, 95, 42, 0.4);
         }
         
         .btn-danger {
-            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            background: linear-gradient(135deg, #c62828 0%, #b71c1c 100%);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            box-shadow: 0 6px 20px rgba(198, 40, 40, 0.4);
         }
         
         .btn-success {
-            background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+            background: linear-gradient(135deg, var(--accent) 0%, #388e3c 100%);
+            color: white;
         }
         
         .btn-warning {
-            background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
-            color: #212529;
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+            color: white;
+        }
+        
+        .btn-info {
+            background: linear-gradient(135deg, var(--info) 0%, #0288d1 100%);
+            color: white;
         }
         
         .input-group {
@@ -166,228 +222,267 @@
         
         .input-group label {
             display: block;
-            margin-bottom: 5px;
+            margin-bottom: 6px;
             color: #495057;
             font-weight: 600;
+            font-size: 0.9rem;
         }
         
         .input-group input {
             width: 100%;
-            padding: 10px;
+            padding: 12px;
             border: 2px solid #ced4da;
-            border-radius: 8px;
-            font-size: 1rem;
-            transition: border-color 0.3s;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
         }
         
         .input-group input:focus {
-            border-color: #26d0ce;
+            border-color: var(--accent);
             outline: none;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
         }
         
         .form-row {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 10px;
-        }
-        
-        .form-row .input-group {
-            flex: 1;
-            margin-bottom: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
         }
         
         .console-line {
-            margin: 5px 0;
-            line-height: 1.4;
+            margin: 4px 0;
+            line-height: 1.5;
+            font-size: 0.9rem;
+            word-break: break-word;
         }
         
-        .console-line.success {
-            color: #4caf50;
-        }
+        .console-line.success { color: #4caf50; }
+        .console-line.error { color: #f44336; }
+        .console-line.warning { color: #ff9800; }
+        .console-line.info { color: #00e5ff; }
+        .console-line.test { color: #e040fb; font-weight: bold; }
+        .console-line.gas { color: #ffeb3b; }
         
-        .console-line.error {
-            color: #f44336;
-        }
-        
-        .console-line.warning {
-            color: #ff9800;
-        }
-        
-        .console-line.info {
-            color: #2196f3;
+        .help-text {
+            margin-top: 12px;
+            padding: 12px;
+            background: rgba(0,0,0,0.05);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #666;
+            line-height: 1.5;
         }
         
         footer {
             text-align: center;
-            padding: 20px;
-            color: #6c757d;
+            padding: 25px;
+            color: rgba(255,255,255,0.7);
             font-size: 0.9rem;
-            border-top: 1px solid #e9ecef;
         }
         
-        .loading {
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+        
+        .badge {
             display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 3px solid #f3f3f3;
-            border-top: 3px solid #26d0ce;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 8px;
         }
         
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
+        .badge-success { background: var(--accent); color: white; }
+        .badge-danger { background: var(--danger); color: white; }
         
         @media (max-width: 768px) {
-            main {
-                grid-template-columns: 1fr;
-            }
-            
-            .card.console {
-                grid-column: 1;
-            }
+            main { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            .status-bar { flex-direction: column; align-items: flex-start; }
         }
     </style>
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>🧪 SELVA Traceability - Test Suite</h1>
-            <p class="subtitle">Blockchain-based Copaiba Oil-Resin Supply Chain Testing</p>
+            <div class="logo">🌳</div>
+            <h1>SELVA Traceability Test Suite</h1>
+            <p class="subtitle">Blockchain-based Copaiba Oil-Resin Supply Chain Validation</p>
+            <span class="version">v2.0 - Gas Optimized</span>
         </header>
         
-        <div class="status-bar">
-            <div class="wallet-status">
-                <div class="status-dot" id="statusDot"></div>
-                <span id="statusText">MetaMask não conectada</span>
+        <div class="main-content">
+            <div class="status-bar">
+                <div class="status-item">
+                    <div class="status-dot" id="statusDot"></div>
+                    <span id="statusText">MetaMask not connected</span>
+                </div>
+                <div class="status-item" id="accountInfo" style="display: none;">
+                    <strong>Account:</strong>
+                    <code id="accountAddress"></code>
+                </div>
+                <div class="status-item" id="networkInfo" style="display: none;">
+                    <strong>Network:</strong>
+                    <span id="networkName">Ganache</span>
+                </div>
             </div>
-            <div id="accountInfo" style="display: none;">
-                <span>Conta: </span>
-                <strong id="accountAddress"></strong>
-            </div>
+            
+            <main>
+                <!-- Connection Card -->
+                <div class="card connection">
+                    <h3>🔗 Connection & Setup</h3>
+                    <button class="btn btn-primary" onclick="connectWallet()">
+                        🦊 Connect MetaMask
+                    </button>
+                    <div class="input-group" style="margin-top: 15px;">
+                        <label>SELVA Contract Address:</label>
+                        <input type="text" id="contractAddress" 
+                               placeholder="0x... (paste deployed contract address)">
+                    </div>
+                    <button class="btn btn-success" onclick="updateContractAddress()">
+                        ✓ Set Contract Address
+                    </button>
+                    <button class="btn btn-info" onclick="testContractConnection()">
+                        🔍 Test Connection
+                    </button>
+                    <div class="help-text">
+                        <strong>Setup:</strong> Deploy the smart contract via Remix IDE, 
+                        then paste the contract address above.
+                    </div>
+                </div>
+                
+                <!-- Operational Tests Card -->
+                <div class="card operations">
+                    <h3>🚀 Operational Tests (S4.1)</h3>
+                    <button class="btn btn-primary" onclick="testOperationalScenario()">
+                        ▶️ Run Complete Workflow
+                    </button>
+                    <div class="help-text">
+                        <strong>Steps:</strong><br>
+                        1. Register User<br>
+                        2. Promote to Producer<br>
+                        3. Add Product<br>
+                        4. Transfer Ownership<br>
+                        5. Verify Audit Trail
+                    </div>
+                </div>
+                
+                <!-- Fraud Tests Card -->
+                <div class="card fraud">
+                    <h3>🛡️ Fraud Prevention (S5.1)</h3>
+                    <button class="btn btn-danger" onclick="testFraudScenarios()">
+                        🔍 Run 6 Fraud Tests
+                    </button>
+                    <div class="help-text">
+                        <strong>Tests:</strong><br>
+                        • Duplicate registration<br>
+                        • Unauthorized transfer<br>
+                        • Data immutability<br>
+                        • Volume inflation<br>
+                        • Non-repudiation<br>
+                        • GPS over-exploitation
+                    </div>
+                </div>
+                
+                <!-- Manual Tools Card -->
+                <div class="card tools">
+                    <h3>🔧 Manual Testing Tools</h3>
+                    
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>User Name:</label>
+                            <input type="text" id="userName" value="Maria Santos">
+                        </div>
+                        <div class="input-group">
+                            <label>CPF:</label>
+                            <input type="text" id="userCpf" value="98765432100">
+                        </div>
+                    </div>
+                    <button class="btn btn-warning" onclick="registerUserTest()">
+                        📝 Register User
+                    </button>
+                    
+                    <hr style="margin: 20px 0; border: none; border-top: 1px solid #ddd;">
+                    
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Lot ID:</label>
+                            <input type="text" id="lotId" value="TEFE-001">
+                        </div>
+                        <div class="input-group">
+                            <label>Volume (L):</label>
+                            <input type="number" id="volume" value="25">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Origin:</label>
+                        <input type="text" id="origin" value="Copaifera reticulata, Tefé, AM">
+                    </div>
+                    <button class="btn btn-warning" onclick="addProductTest()">
+                        📦 Add Product
+                    </button>
+                    
+                    <hr style="margin: 20px 0; border: none; border-top: 1px solid #ddd;">
+                    
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Lot to Transfer:</label>
+                            <input type="text" id="transferLot" value="TEFE-001">
+                        </div>
+                        <div class="input-group">
+                            <label>New Owner:</label>
+                            <input type="text" id="newOwner" placeholder="0x...">
+                        </div>
+                    </div>
+                    <button class="btn btn-warning" onclick="transferProductTest()">
+                        🔄 Transfer Product
+                    </button>
+                    
+                    <hr style="margin: 20px 0; border: none; border-top: 1px solid #ddd;">
+                    
+                    <button class="btn btn-info" onclick="listAllProductsTest()">
+                        📋 List All Products
+                    </button>
+                </div>
+                
+                <!-- Console Output -->
+                <div class="card console">
+                    <h3>📟 Test Output Console</h3>
+                    <div id="consoleOutput"></div>
+                </div>
+            </main>
         </div>
         
-        <main>
-            <div class="card connection">
-                <h3>🔗 Conexão & Configuração</h3>
-                <button class="btn" onclick="connectWallet()">
-                    <span>🔌</span> Conectar MetaMask
-                </button>
-                <div class="input-group">
-                    <label>Endereço do Contrato SELVA:</label>
-                    <input type="text" id="contractAddress" 
-                           value="0x060ecd3d1ad4ef3552673c128febe242889a588f" 
-                           placeholder="Cole o endereço do contrato deployado">
-                </div>
-                <button class="btn btn-success" onclick="updateContractAddress()">
-                    <span>🔄</span> Atualizar Contrato
-                </button>
-            </div>
-            
-            <div class="card operations">
-                <h3>🚀 Testes Operacionais</h3>
-                <button class="btn" onclick="testOperationalScenario()">
-                    <span>🎬</span> Executar Cenário Completo
-                </button>
-                <p style="margin-top: 10px; color: #666; font-size: 0.9rem;">
-                    Registra usuário → Promove a produtor → Cadastra produto → Transfere
-                </p>
-            </div>
-            
-            <div class="card fraud">
-                <h3>🛡️ Testes de Prevenção a Fraude</h3>
-                <button class="btn btn-danger" onclick="testFraudScenarios()">
-                    <span>🔍</span> Executar 6 Testes de Fraude
-                </button>
-                <p style="margin-top: 10px; color: #666; font-size: 0.9rem;">
-                    Duplicação, transferência não autorizada, imutabilidade, etc.
-                </p>
-            </div>
-            
-            <div class="card tools">
-                <h3>🔧 Ferramentas de Teste</h3>
-                
-                <div class="form-row">
-                    <div class="input-group">
-                        <label>Nome do Usuário:</label>
-                        <input type="text" id="userName" value="João Silva">
-                    </div>
-                    <div class="input-group">
-                        <label>CPF:</label>
-                        <input type="text" id="userCpf" value="12345678900">
-                    </div>
-                </div>
-                <button class="btn btn-warning" onclick="registerUserTest()">
-                    <span>📝</span> Registrar Usuário
-                </button>
-                
-                <div class="form-row" style="margin-top: 15px;">
-                    <div class="input-group">
-                        <label>ID do Lote:</label>
-                        <input type="text" id="lotId" value="TEST-001">
-                    </div>
-                    <div class="input-group">
-                        <label>Volume (L):</label>
-                        <input type="number" id="volume" value="25">
-                    </div>
-                </div>
-                <div class="input-group">
-                    <label>Origem:</label>
-                    <input type="text" id="origin" value="Tefé, Amazonas">
-                </div>
-                <button class="btn btn-warning" onclick="addProductTest()">
-                    <span>📦</span> Adicionar Produto
-                </button>
-                
-                <div class="form-row" style="margin-top: 15px;">
-                    <div class="input-group">
-                        <label>Lote para Transferir:</label>
-                        <input type="text" id="transferLot" value="TEST-001">
-                    </div>
-                    <div class="input-group">
-                        <label>Novo Dono:</label>
-                        <input type="text" id="newOwner" placeholder="0x...">
-                    </div>
-                </div>
-                <button class="btn btn-warning" onclick="transferProductTest()">
-                    <span>🔄</span> Transferir Produto
-                </button>
-            </div>
-            
-            <div class="card console">
-                <h3 style="color: #0f0; border-color: #0f0;">📟 Console de Saída</h3>
-                <div id="consoleOutput"></div>
-            </div>
-        </main>
-        
         <footer>
-            <p>SELVA Traceability MVP | Testbed: Ganache Local | Chain ID: 1337</p>
-            <p>⚠️ Certifique-se que o Ganache está rodando em http://127.0.0.1:7545</p>
+            <p>
+                <strong>SELVA Traceability MVP</strong> | 
+                Testbed: Ganache Local | Chain ID: 1337 | 
+                <a href="https://github.com/Selva-Eco" target="_blank">GitHub Repository</a>
+            </p>
+            <p style="margin-top: 10px;">
+                Federal University of Amazonas (UFAM) - 2024
+            </p>
         </footer>
     </div>
 
     <script>
-        // Funções que serão expostas pelo arquivo JS
-        window.connectWallet = connectWallet;
-        window.updateContractAddress = updateContractAddress;
-        window.testOperationalScenario = testOperationalScenario;
-        window.testFraudScenarios = testFraudScenarios;
-        window.registerUserTest = registerUserTest;
-        window.addProductTest = addProductTest;
-        window.transferProductTest = transferProductTest;
-        window.listAllProductsTest = listAllProductsTest;
-        
-        // Funções auxiliares para a interface
+        // UI Helper Functions
         function addToConsole(message, type = 'info') {
             const consoleDiv = document.getElementById('consoleOutput');
             if (!consoleDiv) return;
             
             const line = document.createElement('div');
             line.className = `console-line ${type}`;
-            line.innerHTML = `> ${message}`;
             
+            // Format the message
+            let formattedMessage = message;
+            if (message.includes('═') || message.includes('╔') || message.includes('╚')) {
+                line.style.color = '#00e5ff';
+            }
+            
+            line.textContent = message;
             consoleDiv.appendChild(line);
             consoleDiv.scrollTop = consoleDiv.scrollHeight;
         }
@@ -397,29 +492,41 @@
             const statusText = document.getElementById('statusText');
             const accountInfo = document.getElementById('accountInfo');
             const accountAddress = document.getElementById('accountAddress');
+            const networkInfo = document.getElementById('networkInfo');
             
             if (connected) {
                 statusDot.className = 'status-dot connected';
-                statusText.textContent = 'MetaMask conectada';
-                accountInfo.style.display = 'block';
-                accountAddress.textContent = account.substring(0, 10) + '...';
-                addToConsole('✅ MetaMask conectada: ' + account, 'success');
+                statusText.textContent = 'Connected';
+                accountInfo.style.display = 'flex';
+                accountAddress.textContent = account.substring(0, 8) + '...' + account.substring(38);
+                networkInfo.style.display = 'flex';
             } else {
                 statusDot.className = 'status-dot';
-                statusText.textContent = 'MetaMask não conectada';
+                statusText.textContent = 'Not connected';
                 accountInfo.style.display = 'none';
+                networkInfo.style.display = 'none';
             }
         }
         
-        // Sobrescrever console.log para mostrar na interface
+        window.updateStatus = updateStatus;
+        
+        // Override console methods for UI output
         const originalLog = console.log;
         const originalError = console.error;
         const originalWarn = console.warn;
-        const originalInfo = console.info;
         
         console.log = function(...args) {
             originalLog.apply(console, args);
-            addToConsole(args.join(' '), 'info');
+            const message = args.join(' ');
+            
+            let type = 'info';
+            if (message.includes('✅') || message.includes('PASSED') || message.includes('success')) type = 'success';
+            else if (message.includes('❌') || message.includes('FAIL') || message.includes('error')) type = 'error';
+            else if (message.includes('⚠️') || message.includes('Warning') || message.includes('SKIPPED')) type = 'warning';
+            else if (message.includes('🧪') || message.includes('TEST') || message.includes('SECTION')) type = 'test';
+            else if (message.includes('⛽') || message.includes('Gas') || message.includes('gas')) type = 'gas';
+            
+            addToConsole(message, type);
         };
         
         console.error = function(...args) {
@@ -432,30 +539,33 @@
             addToConsole('⚠️ ' + args.join(' '), 'warning');
         };
         
-        console.info = function(...args) {
-            originalInfo.apply(console, args);
-            addToConsole('ℹ️ ' + args.join(' '), 'info');
-        };
-        
-        // Inicialização
+        // Initialization
         document.addEventListener('DOMContentLoaded', function() {
-            addToConsole('⚡ SELVA Traceability Test Suite inicializado');
-            addToConsole('📋 Aguardando conexão com MetaMask...');
+            addToConsole('═══════════════════════════════════════════════════════════════', 'info');
+            addToConsole('SELVA Traceability Test Suite v2.0 initialized', 'info');
+            addToConsole('═══════════════════════════════════════════════════════════════', 'info');
+            addToConsole('', 'info');
+            addToConsole('Instructions:', 'info');
+            addToConsole('1. Start Ganache (GUI or CLI) on port 7545', 'info');
+            addToConsole('2. Import Ganache accounts into MetaMask', 'info');
+            addToConsole('3. Deploy SELVATraceability.sol via Remix IDE', 'info');
+            addToConsole('4. Paste contract address and click "Set Contract Address"', 'info');
+            addToConsole('5. Run tests!', 'info');
+            addToConsole('', 'info');
             
-            // Verificar se MetaMask está disponível
             if (typeof window.ethereum !== 'undefined') {
-                addToConsole('✅ MetaMask detectada no navegador');
+                addToConsole('✅ MetaMask detected', 'success');
                 
-                // Verificar se já está conectada
                 window.ethereum.request({ method: 'eth_accounts' })
                     .then(accounts => {
                         if (accounts.length > 0) {
                             updateStatus(true, accounts[0]);
+                            addToConsole(`✅ Already connected: ${accounts[0].substring(0, 10)}...`, 'success');
                         }
                     })
-                    .catch(console.error);
+                    .catch(err => console.error(err));
             } else {
-                addToConsole('❌ MetaMask não encontrada! Instale a extensão.', 'error');
+                addToConsole('❌ MetaMask not found! Please install the extension.', 'error');
             }
         });
     </script>
